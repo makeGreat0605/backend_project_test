@@ -1,17 +1,22 @@
+import os
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
+import uuid
+
 from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel
-from typing import List, Optional
-from datetime import datetime, timedelta
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-import uuid
+from dotenv import load_dotenv
 
 # --- CONFIGURATION ---
-SECRET_KEY = "your-secret-key-keep-it-safe" # 실제 운영 환경에서는 환경 변수 사용
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+load_dotenv() # .env 파일 로드
+
+SECRET_KEY = os.getenv("SECRET_KEY", "fallback-secret-key-for-dev")
+ALGORITHM = os.getenv("ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 
 app = FastAPI(title="Premium Todo API with Auth")
 
@@ -27,7 +32,8 @@ def get_password_hash(password):
 
 def create_access_token(data: dict):
     to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    # datetime.utcnow() 대신 datetime.now(timezone.utc) 사용
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
@@ -108,7 +114,6 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
 # --- TODO API ---
 @app.get("/api/todos", response_model=List[Todo])
 async def get_todos(current_user: UserInDB = Depends(get_current_user)):
-    # 현재 로그인한 사용자의 Todo만 필터링
     return [todo for todo in todos_db if todo.owner == current_user.username]
 
 @app.post("/api/todos", response_model=Todo)
