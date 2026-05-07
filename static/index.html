@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Todo List</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Auth Overlay -->
+    <div id="auth-overlay" class="overlay">
+        <div class="auth-card">
+            <h2 id="auth-title">Welcome Back</h2>
+            <p id="auth-subtitle">Please enter your details</p>
+            <div class="auth-inputs">
+                <input type="text" id="username" placeholder="Username">
+                <input type="password" id="password" placeholder="Password">
+            </div>
+            <button id="auth-submit-btn">Login</button>
+            <p class="auth-switch">
+                <span id="switch-text">Don't have an account?</span>
+                <a href="#" id="auth-switch-link">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container blurred" id="app-container">
+        <header>
+            <div class="header-top">
+                <h1 id="user-greeting">My Daily Tasks</h1>
+                <button id="logout-btn" class="icon-btn">Logout</button>
+            </div>
+            <p id="date-display"></p>
+        </header>
+
+        <div class="input-section">
+            <input type="text" id="todo-input" placeholder="새로운 할 일을 입력하세요..." autocomplete="off">
+            <button id="add-btn">추가</button>
+        </div>
+
+        <ul id="todo-list" class="todo-list">
+            <!-- 할 일 아이템들이 여기에 추가됩니다 -->
+        </ul>
+
+        <div class="stats">
+            <span id="remaining-count">0 items left</span>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
